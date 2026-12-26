@@ -6,6 +6,8 @@ const database = new URL(process.env.DATABASE_URL || "postgres://localhost/");
 if (!/^\/\w+_test$/.test(database.pathname) || !["localhost", "127.0.0.1"].includes(database.hostname))
   throw Error("Configure DATABASE_URL com um banco local exclusivo terminado em _test.");
 
+process.env.PGOPTIONS = "-c search_path=paredinha_e2e";
+
 export default defineConfig({
   testDir: "./tests",
   workers: 1,
