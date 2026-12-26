@@ -27,7 +27,7 @@
     "predev": "mkdir -p public && cp -R media favicon.svg public/",
     "prebuild": "npm run predev",
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "build": "BETTER_AUTH_URL=http://localhost:3000 BETTER_AUTH_SECRET=$(node -p \"crypto.randomUUID()\") next build --webpack",
     "start": "next start",
     "migrate": "tsx db/migrate.ts",
     "test": "playwright test"
