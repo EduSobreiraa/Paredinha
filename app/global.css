@@ -1,0 +1,22 @@
+@font-face { font-family: Epilogue; font-weight: 100 900; font-display: swap; src: url(/media/epilogue.woff2); }
+body { margin: 0; background: #000; color: #fafafa; }
+.panel, .panel * { box-sizing: border-box; min-width: 0; }
+.panel { color-scheme: dark; font: 1rem/1.5 Epilogue, system-ui, sans-serif; max-width: 72rem; margin: auto; padding: 1rem clamp(1rem, 4vw, 3rem) 5rem; overflow-wrap: anywhere; }
+.panel nav { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; padding: .5rem 0 1rem; border-bottom: 1px solid #36363b; }
+.panel nav a:first-child { margin-right: auto; color: white; font-weight: 750; letter-spacing: -.04em; }
+.panel a { color: #84bfff; text-underline-offset: .2em; }
+.panel h1 { letter-spacing: -.045em; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; font-weight: 550; }
+.panel :is(section, article, fieldset, details) { margin: 1rem 0; border: 1px solid #36363b; border-radius: 1rem; padding: clamp(.85rem, 3vw, 1.5rem); background: #111114; }
+.panel :is(section, article) > :first-child { margin-top: 0; }
+.panel :is(label, form) { display: grid; gap: .5rem; }
+.panel form { gap: 1rem; margin: 1rem 0; }
+.panel :is(input, textarea, select, button) { font: inherit; min-height: 2.75rem; border-radius: .6rem; padding: .65rem .9rem; border: 1px solid #525259; background: #09090a; color: inherit; }
+.panel :is(input, select, textarea):not([type=checkbox], [type=radio]) { width: 100%; }
+.panel :is(input[type=checkbox], input[type=radio]) { min-height: 1rem; }
+.panel button { cursor: pointer; font-weight: 600; color: #000; background: #62adff; border: none; }
+.panel button:hover { background: #97caff; }
+.panel button:disabled { cursor: default; opacity: .6; }
+.panel summary { cursor: pointer; font-weight: 600; }
+.panel [role=alert] { color: #ffa89b; }
+.panel [role=status] { color: #94deca; }
+.panel .account { max-width: 32rem; margin: 3rem auto; }
