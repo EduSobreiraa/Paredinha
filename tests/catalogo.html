@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="pt-BR"><meta name="viewport" content="width=device-width, initial-scale=1"><meta charset="utf-8">
+<style>body{margin:0}iframe{width:100%;height:730px;border:none}pre{white-space:pre-wrap}</style>
+<pre>Testando</pre><iframe title="Catálogo"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+const status = document.querySelector('pre')
+frame.onload = async () => {
+  const doc = frame.contentDocument
+  const get = s => doc.querySelector(s)
+  function assert(ok, msg) {
+    status.textContent += '\n' + (ok ? 'OK ' : 'FALHA ') + msg
+    if (!ok) throw new Error(msg)
+  }
+  const previous = localStorage.getItem('paredinha')
+  try {
+    const first = () => get('.products .name').innerText.toLowerCase()
+    const select = get('select')
+    select.value = 1
+    select.onchange()
+    assert(first() === 'axis black', 'A a Z')
+    select.value = 0
+    select.onchange()
+    assert(first() === 'pulse blue', 'Ordem original')
+    get('#list').click()
+    assert(get('.products.list'), 'Lista')
+    get('#grid').click()
+    get('.bar [data-panel=busca]').click()
+    get('input').value = 'fume'
+    get('input').oninput()
+    assert(get('dialog .name').textContent === 'Core Smoke', 'Busca por cor sem acentos')
+    get('dialog .save').click()
+    get('#close').click()
+    get('.bar [data-panel=favoritos]').click()
+    assert(get('dialog .name').textContent === 'Core Smoke', 'Favoritos')
+    get('dialog .item').click()
+    get('dialog .btn').click()
+    get('.more').click()
+    get('.less').click()
+    assert(get('[data-panel=sacola] .badge').textContent === '1', 'Quantidade')
+    assert(JSON.parse(localStorage.paredinha).find(p => p.favorite)?.qty === 1, 'Persistência')
+    get('.less').click()
+    assert(!get('.row'), 'Remover item')
+    get('#close').click()
+    const video = get('#smoke')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    await new Promise(r => setTimeout(r, 950))
+    assert(reduced ? video.paused : video.currentTime > 0 && !video.loop, reduced ? 'Movimento reduzido' : 'Abertura')
+    await new Promise(r => setTimeout(r, 3400))
+    assert(reduced || (video.ended && video.hidden), 'Fim da abertura')
+    get('.item').click()
+  } finally {
+    if (previous === null) localStorage.removeItem('paredinha')
+    else localStorage.setItem('paredinha', previous)
+  }
+}
+if (localStorage.getItem("paredinha") === null) frame.src = "../index.html"
+else status.textContent = "Execute em um perfil limpo para preservar sua seleção."
+</script>
