@@ -3,7 +3,7 @@ import type { Product } from '@/lib/catalog'
 export const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
 export function readBag(products: Product[]) {
-  let saved
+  let saved: unknown
   try { saved = JSON.parse(localStorage.getItem('paredinha') || '[]') } catch {}
   return products.map(p => {
     const item = Array.isArray(saved) && saved.find(i => i?.id === p.id || (!i?.id && i?.name === p.name))
