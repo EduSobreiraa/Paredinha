@@ -2,7 +2,7 @@ import { sql } from "drizzle-orm"
 import { Panel } from "@/app/panel"
 import { db } from "@/lib/db"
 import { expireOrders } from "@/lib/expiry"
-import { adjust, archive, transfer, requireAdmin, saveProduct } from "./actions"
+import { adjust, archive, grantAdmin, transfer, requireAdmin, saveProduct } from "./actions"
 
 type Product = { id: number; name: string; description: string; price: number; active: boolean }
 
@@ -17,8 +17,8 @@ function ProductForm({product:p}: {product?:Product}) {
   )
 }
 
-export default async function Admin({searchParams}: {searchParams: Promise<{error?:string}>}) {
-  const {error} = await searchParams
+export default async function Admin({searchParams}: {searchParams: Promise<{error?:string; granted?:string}>}) {
+  const {error, granted} = await searchParams
   const user = await requireAdmin()
   await expireOrders()
   const { rows: products } = await db.execute<Product>(sql`SELECT * FROM products ORDER BY id DESC`)
@@ -32,7 +32,16 @@ export default async function Admin({searchParams}: {searchParams: Promise<{erro
   `)
   return <Panel user={user}>
     <h1>Produtos e estoque</h1>
-    {error && <p role="alert">{error === "produto" ? "Confira os dados e o preço do produto." : "Confira o saldo disponível, a quantidade e o local."}</p>}
+    {error && <p role="alert">{error === "conta" ? "Informe o email de um cliente com conta confirmada." : error === "produto" ? "Confira os dados e o preço do produto." : "Confira o saldo disponível, a quantidade e o local."}</p>}
+    {granted === "1" && <p role="status">Acesso concedido.</p>}
+    <details>
+      <summary>Administradores</summary>
+      <p>Esta conta poderá gerenciar produtos, estoque, vendas e conceder acesso a outras contas.</p>
+      <form action={grantAdmin}>
+        <label>Email confirmado<input type="email" name="email" required /></label>
+        <button>Conceder acesso</button>
+      </form>
+    </details>
     <ProductForm />
     {products.map(p => <article key={p.id} aria-label={p.name}>
       <h2>{p.name}{!p.active && " · Arquivado"}</h2>
