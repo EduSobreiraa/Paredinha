@@ -11,7 +11,7 @@ export default async function Page() {
     {!user?.emailVerified ? <>
       <p>{user ? 'Confirme seu email para concluir o pedido.' : 'Entre na sua conta para concluir o pedido.'}</p>
       <a href="/conta">Acessar conta</a>
-    </> : <Checkout products={await products()} address={user.address} city={user.city}
+    </> : <Checkout customer={user.id} products={await products()} address={user.address} city={user.city}
       locations={(await pool.query('select id, name from locations order by name')).rows} />}
   </Panel>
 }

@@ -16,6 +16,12 @@ Aplicação Next.js com PostgreSQL, Drizzle e Better Auth. O catálogo estático
 docker compose exec db psql -U paredinha -c "INSERT INTO locations(name) VALUES ('Centro'), ('Santa Mônica');"
 ```
 
+Se adicionar locais depois de cadastrar produtos, inicialize os saldos ausentes antes de liberar a retirada. A consulta preserva os saldos existentes.
+
+```sh
+docker compose exec db psql -U paredinha -c "INSERT INTO stock(product_id, location_id) SELECT p.id, l.id FROM products p CROSS JOIN locations l ON CONFLICT DO NOTHING;"
+```
+
 Entre em `/conta` para conceder acesso administrativo a Clientes com email confirmado. Em `/admin`, cadastre produtos e ajuste o saldo por local. Acompanhe os pedidos e as vendas em `/admin/pedidos`.
 
 Para uma demonstração em banco vazio, substitua o passo 5 pela carga de dados fictícios, uma única vez.

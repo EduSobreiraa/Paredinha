@@ -21,6 +21,7 @@ export default async function Admin({searchParams}: {searchParams: Promise<{erro
   const {error} = await searchParams
   const user = await requireAdmin()
   await expireOrders()
+  const locations = await db.execute(sql`SELECT 1 FROM locations LIMIT 1`)
   const { rows: products } = await db.execute<Product>(sql`SELECT * FROM products ORDER BY id DESC`)
   const { rows: balances } = await db.execute<{product_id:number; location_id:number; name:string; quantity:number}>(sql`
     SELECT s.*, l.name FROM stock s JOIN locations l ON l.id=s.location_id ORDER BY l.id
@@ -33,7 +34,8 @@ export default async function Admin({searchParams}: {searchParams: Promise<{erro
   return <Panel user={user}>
     <h1>Produtos e estoque</h1>
     {error && <p role="alert">{error === "produto" ? "Confira os dados e o preço do produto." : "Confira o saldo disponível, a quantidade e o local."}</p>}
-    <ProductForm />
+    {locations.rowCount ? <ProductForm /> :
+      <p role="alert">Cadastre um local de estoque no banco antes de adicionar produtos.</p>}
     {products.map(p => <article key={p.id} aria-label={p.name}>
       <h2>{p.name}{!p.active && " · Arquivado"}</h2>
       <p>R$ {(p.price / 100).toFixed(2).replace(".", ",")}</p>

@@ -24,3 +24,15 @@ test('Produto sem foto não herda imagem nem cor da coleção de demonstração'
   await expect(dialog.getByRole('button', {name:'Ver Pulse Blue'})).toBeVisible()
   await expect(dialog.getByRole('button', {name:'Ver Caderno'})).toHaveCount(0)
 })
+
+test('nome acessível de cada produto inclui o nome e o preço visíveis', async ({page}) => {
+  await page.goto('/')
+  const cards = page.getByRole('article')
+  await expect(cards.first()).toBeVisible()
+  for (const card of await cards.all()) {
+    const product = card.getByRole('button').first()
+    const label = await product.locator('span').textContent()
+    expect(label).toMatch(/\sR\$/)
+    await expect(product).toHaveAccessibleName('Ver ' + label)
+  }
+})

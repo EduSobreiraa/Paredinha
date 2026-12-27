@@ -63,8 +63,9 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
   }
 
   function item(p: Item) {
-    return <button className="view" aria-label={'Ver ' + p.name} onClick={() => open(p)}>
-      {photo(p.demo_slot)}<span>{p.name}<strong>{money(p.price)}</strong></span>
+    const price = money(p.price)
+    return <button className="view" aria-label={`Ver ${p.name} ${price}`} onClick={() => open(p)}>
+      {photo(p.demo_slot)}<span>{p.name} <strong>{price}</strong></span>
     </button>
   }
 

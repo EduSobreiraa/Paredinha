@@ -27,14 +27,17 @@ export async function saveProduct(id: number | null, data: FormData) {
     redirect("/admin?error=produto")
   if (id !== null) {
     await db.execute(sql`UPDATE products SET name=${name}, description=${description}, price=${price} WHERE id=${id}`)
-  } else await db.execute(sql`
-    WITH added AS (
-      INSERT INTO products(name,description,price)
-      SELECT ${name}, ${description}, ${price} WHERE EXISTS (SELECT FROM locations)
-      RETURNING id
-    )
-    INSERT INTO stock(product_id,location_id) SELECT added.id,l.id FROM added CROSS JOIN locations l
-  `)
+  } else {
+    const added = await db.execute(sql`
+      WITH added AS (
+        INSERT INTO products(name,description,price)
+        SELECT ${name}, ${description}, ${price} WHERE EXISTS (SELECT FROM locations)
+        RETURNING id
+      )
+      INSERT INTO stock(product_id,location_id) SELECT added.id,l.id FROM added CROSS JOIN locations l
+    `)
+    if (!added.rowCount) redirect("/admin?error=produto")
+  }
   redirect("/admin")
 }
 

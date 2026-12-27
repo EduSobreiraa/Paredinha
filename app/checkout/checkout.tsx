@@ -5,9 +5,9 @@ import type { Product } from '@/lib/catalog'
 import { money, total, readBag, saveBag } from '../bag'
 import { checkout } from './action'
 
-type Props = { products: Product[], locations: { id: number, name: string }[], address: string, city: string }
+type Props = { customer: string, products: Product[], locations: { id: number, name: string }[], address: string, city: string }
 
-export default function Checkout({ products, locations, address, city }: Props) {
+export default function Checkout({ customer, products, locations, address, city }: Props) {
   const [bag, setBag] = useState<ReturnType<typeof readBag>>()
   const [delivery, setDelivery] = useState(true)
   const [error, setError] = useState('')
@@ -21,7 +21,7 @@ export default function Checkout({ products, locations, address, city }: Props) 
     event.preventDefault()
     setBusy(true)
     try {
-      const result = await checkout(items, new FormData(event.currentTarget))
+      const result = await checkout(customer, items, new FormData(event.currentTarget))
       if (result) return setError(result)
       saveBag(bag.map(i => ({ ...i, qty: 0 })))
       window.location.replace('/pedidos')
@@ -30,7 +30,7 @@ export default function Checkout({ products, locations, address, city }: Props) 
     } finally { setBusy(false) }
   }}>
     <section>
-      {items.map(i => <p key={i.id}>{i.name} · {i.qty} × {money(i.price)} = {money(i.price*i.qty)}</p>)}
+      {items.map(i => <p key={i.id}>{i.name} · {i.qty} × {money(i.price)} = {money(total([i]))}</p>)}
       <strong>Total {money(total(items))}</strong>
     </section>
     <label>Como receber

@@ -4,15 +4,16 @@ import { currentUser } from '@/lib/session'
 import { pool } from '@/lib/db'
 import { expireOrders } from '@/lib/expiry'
 
-type Line = { id: number, qty: number, price: number }
+type Line = { id: number, name: string, qty: number, price: number }
 
 function positive(n: number) {
   return Number.isInteger(n) && n > 0 && n <= 2147483647
 }
 
-export async function checkout(lines: Line[], data: FormData) {
+export async function checkout(customer: string, lines: Line[], data: FormData) {
   const user = await currentUser()
   if (!user?.emailVerified) return 'Entre e confirme seu email.'
+  if (user.id !== customer) return 'A conta mudou. Recarregue a página e revise o pedido.'
   if (!Array.isArray(lines) || !lines.length || lines.some(i => !i || !positive(i.id) || !positive(i.qty) || !positive(i.price))
     || new Set(lines.map(i => i.id)).size !== lines.length) return 'Confira sua sacola.'
 
@@ -31,7 +32,7 @@ export async function checkout(lines: Line[], data: FormData) {
     const allocations = []
     for (const line of lines.sort((a,b) => a.id - b.id)) {
       const { rows: [product] } = await client.query('SELECT name, price FROM products WHERE active AND id = $1 FOR UPDATE', [line.id])
-      if (!product || product.price !== line.price) {
+      if (!product || product.name !== line.name || product.price !== line.price) {
         await client.query('ROLLBACK')
         return 'O catálogo mudou. Recarregue e revise a sacola.'
       }

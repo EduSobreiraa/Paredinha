@@ -10,6 +10,10 @@ process.env.PGOPTIONS = "-c search_path=paredinha_e2e";
 
 export default defineConfig({
   testDir: "./tests",
+  projects: [
+    { name: "loja vazia", testMatch: "empty.setup.ts" },
+    { name: "loja", testMatch: "**/*.spec.ts", dependencies: ["loja vazia"] },
+  ],
   workers: 1,
   timeout: 90_000,
   expect: { timeout: 15_000 },
