@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { Client } from 'pg'
-import { loginAdmin } from './helpers'
+import { loginAdmin, logout, register } from './helpers'
 
 async function review(page: Page, qty: number) {
   await page.goto('/')
@@ -90,6 +90,40 @@ test('expiração devolve a reserva ao local de retirada', async ({page}) => {
   await balance(page, 3, 2)
   await page.goto('/pedidos')
   await expect(page.getByText(/Expirado/)).toBeVisible()
+})
+
+test('Cliente sem email confirmado não pode criar pedido', async ({page}) => {
+  await register(page, 'sem-confirmacao@example.com', false)
+  await review(page, 1)
+  await expect(page.getByText('Confirme seu email para concluir o pedido.')).toBeVisible()
+  await expect(page.getByRole('button', {name:'Criar pedido'})).toHaveCount(0)
+})
+
+test('Cliente cancela o próprio pedido e só o Administrador pode cancelar o de outro Cliente', async ({page}) => {
+  await register(page, 'comprador@example.com')
+  const first = await pickup(page)
+  await page.getByRole('button', {name:'Cancelar pedido'}).click()
+  await expect(page.getByText(`Pedido #${first} · Cancelado`)).toBeVisible()
+
+  const second = await pickup(page)
+  const account = await page.context().newPage()
+  await logout(account)
+  await register(account, 'outro@example.com')
+  await account.goto('/pedidos')
+  await expect(account.getByText('Nenhum pedido.')).toBeVisible()
+  await expect(account.getByRole('article')).toHaveCount(0)
+  // A aba antiga ainda mostra o formulário, mas a sessão já é de outro Cliente.
+  await page.getByRole('button', {name:'Cancelar pedido'}).click()
+  await expect(page.getByText('Nenhum pedido.')).toBeVisible()
+
+  await logout(account)
+  await loginAdmin(account)
+  await account.goto('/admin/pedidos')
+  const order = account.getByRole('article').filter({hasText:`Pedido #${second} ·`})
+  await expect(order).toContainText('comprador@example.com')
+  await order.getByRole('button', {name:'Cancelar pedido'}).click()
+  await expect(order).toContainText('Cancelado')
+  await balance(account, 3, 2)
 })
 
 test('vendas pela data de confirmação na Bahia e registro de retirada', async ({page}) => {
