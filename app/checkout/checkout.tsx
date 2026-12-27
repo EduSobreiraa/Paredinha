@@ -43,7 +43,7 @@ export default function Checkout({ products, locations, address, city }: Props) 
       <label>Endereço<input name="address" required maxLength={300} defaultValue={address}/></label>
       <label>Cidade<input name="city" required defaultValue={city || 'Feira de Santana'}/></label>
     </>}
-    <p>Reservamos o estoque por uma hora. O pagamento ainda não está disponível.</p>
+    <p>Demonstração sem pagamento ou compra real. A reserva de estoque dura uma hora.</p>
     {error && <p role="alert">{error}</p>}
     <button disabled={busy}>Criar pedido</button>
     <a href="/#catalogo">Voltar ao catálogo</a>
