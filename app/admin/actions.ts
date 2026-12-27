@@ -109,13 +109,3 @@ export async function archive(id: number) {
   await db.execute(sql`UPDATE products SET active=false WHERE id=${id}`)
   redirect("/admin")
 }
-
-export async function grantAdmin(data: FormData) {
-  await requireAdmin()
-  const email = field(data, "email").toLowerCase()
-  const result = await db.execute(sql`
-    UPDATE "user" SET admin=true, "updatedAt"=now()
-    WHERE email=${email} AND "emailVerified" AND NOT admin
-  `)
-  redirect(result.rowCount ? "/admin?granted=1" : "/admin?error=conta")
-}

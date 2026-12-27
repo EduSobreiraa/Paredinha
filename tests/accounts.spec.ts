@@ -33,6 +33,10 @@ test("Administrador concede o papel a um Cliente com email confirmado", async ({
   await register(page, email);
   await logout(page);
   await loginAdmin(page);
+  await page.getByRole("link", { name: "Estoque" }).click();
+  await expect(page.getByRole("heading", { name: "Produtos e estoque" })).toBeVisible();
+  await expect(page.getByText("Administradores")).toHaveCount(0);
+  await page.getByRole("link", { name: "Minha conta" }).click();
   await page.getByLabel("Email do Cliente").fill(email);
   await page.getByRole("button", { name: "Conceder acesso administrativo" }).click();
   await expect(page.getByText("Acesso concedido.")).toBeVisible();
