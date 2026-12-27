@@ -36,3 +36,31 @@ test('nome acessível de cada produto inclui o nome e o preço visíveis', async
     await expect(product).toHaveAccessibleName('Ver ' + label)
   }
 })
+
+test('a névoa cobre a tela e se dissipa sem bloquear o catálogo', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  const video = page.locator('video')
+  await expect(video).toBeVisible()
+  await expect(video).toHaveCSS('pointer-events', 'none')
+  expect(await video.evaluate(el => el.clientWidth === document.documentElement.clientWidth && el.clientHeight === innerHeight)).toBe(true)
+  await expect.poll(() => video.evaluate((el: HTMLVideoElement) => el.currentTime)).toBeGreaterThan(0)
+  await expect(video).toBeHidden()
+  await expect(page.locator('.banner-smoke img').first()).not.toHaveCSS('animation-name', 'none')
+  await page.getByRole('button', {name:'Sacola'}).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+})
+
+test('movimento reduzido exibe o catálogo sem baixar o vídeo nem animar o banner', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
+  const videos: string[] = []
+  page.on('request', request => {
+    if (request.resourceType() === 'media') videos.push(request.url())
+  })
+  await page.goto('/')
+  await expect(page.getByRole('heading', {name:'Catálogo'})).toBeVisible()
+  await expect(page.locator('video')).toBeHidden()
+  await expect(page.locator('.banner-smoke')).toHaveCSS('filter', 'none')
+  await expect(page.locator('.banner-smoke img').first()).toHaveCSS('animation-name', 'none')
+  expect(videos).toEqual([])
+})

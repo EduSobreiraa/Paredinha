@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Product } from '@/lib/catalog'
 import { money, total, readBag, saveBag } from './bag'
+import '../smoke.css'
 import './shop.css'
 
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -28,14 +29,11 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
   const [sort, setSort] = useState(0)
   const [list, setList] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const smoke = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     function load() { setItems(readBag(products)) }
     load()
     window.addEventListener('pageshow', load)
-    const video = smoke.current!
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) video.play().catch(() => video.hidden = true)
     return () => window.removeEventListener('pageshow', load)
   }, [products])
 
@@ -69,11 +67,25 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
     </button>
   }
 
-  return <div className="shopfront">
+  return <div className="shopfront smoke-intro">
     <svg width="0" height="0" aria-hidden="true" style={{position:'absolute'}}><defs>
+      <filter id="smoke-drift" height="160%" colorInterpolationFilters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".006 .009" numOctaves="2"/>
+        <feOffset result="flow">
+          <animate attributeName="dy" begin="1.7s" dur="19s" repeatCount="indefinite" from="0" to="-60"/>
+        </feOffset>
+        <feDisplacementMap in="SourceGraphic" in2="flow" xChannelSelector="R" yChannelSelector="G" scale="0">
+          <animate attributeName="scale" begin="1.7s" dur="19s" repeatCount="indefinite"
+            values="0;25;-20;0" keyTimes="0;.27;.77;1" calcMode="spline"
+            keySplines=".33 0 .67 1;.42 0 .58 1;.33 0 .67 1"/>
+        </feDisplacementMap>
+      </filter>
       <image id="colecao" href="/media/colecao.jpg" width="934" height="1685"/>
       <path id="heart" d="M20.6 4.9a5.55 5.55 0 0 0-7.85 0l-.75.8-.75-.8a5.55 5.55 0 0 0-7.85 7.85L12 21l8.6-8.25a5.55 5.55 0 0 0 0-7.85Z"/>
     </defs></svg>
+    <video id="smoke" muted autoPlay playsInline disablePictureInPicture aria-hidden="true" poster="/media/nevoa.jpg">
+      <source src="/media/nevoa.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)" />
+    </video>
     <nav>
       <button aria-label="Abrir menu" onClick={() => open('Menu')}><svg viewBox="0 0 24 24"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button>
       <a href="#catalogo" aria-label="Catálogo"><svg width="48" viewBox="119 6 83 88"><use href="#colecao"/></svg></a>
@@ -84,7 +96,10 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
       <button aria-label="Sacola" onClick={() => open('Sacola')}><svg viewBox="0 0 24 24"><path d="M4 7h16l1 13a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 20zM8 9V6a4 4 0 1 1 8 0v3"/></svg>{count || ''}</button>
     </nav>
     <h1 aria-label="Paredinha Store">
-      <video ref={smoke} muted playsInline preload="none" aria-hidden="true" src="/media/abertura.mp4" onEnded={e => e.currentTarget.hidden = true}/>
+      <span className="banner-smoke" aria-hidden="true">
+        {[0, 1].map(layer => <img key={layer} src="/media/fumaca.jpg" alt="" sizes="100vw"
+          srcSet="/media/fumaca-mobile.jpg 810w, /media/fumaca.jpg 2172w" fetchPriority="high" />)}
+      </span>
       <svg viewBox="131 164 690 143" aria-hidden="true"><use href="#colecao"/></svg>
     </h1>
     <main id="catalogo">

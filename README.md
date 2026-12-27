@@ -4,6 +4,13 @@ Aplicação Next.js com PostgreSQL, Drizzle e Better Auth. O catálogo estático
 
 **Use apenas para demonstração.** O checkout grava pedidos e reserva estoque por uma hora. Ainda faltam o catálogo real, o critério de elegibilidade baseado no nascimento e a definição do pagamento. Não há cobrança nem confirmação real de pagamento. Os relatórios usam pedidos previamente confirmados.
 
+## Documentação
+
+- [Escopo da V1](docs/V1-SCOPE.md), [glossário](GLOSSARY.md) e [decisão de arquitetura](docs/adr/0001-self-hosted-stack.md)
+- [Orientações para agentes](AGENTS.md)
+
+O catálogo Next.js e o estático compartilham as animações de `smoke.css`. A abertura usa `media/nevoa.mp4` e a imagem de capa `media/nevoa.jpg`. Com movimento reduzido, o banner fica estático e o vídeo não é solicitado.
+
 ## Docker na VM
 
 1. Copie `.env.example` para `.env` e proteja o arquivo com `chmod 600 .env`.

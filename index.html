@@ -19,16 +19,28 @@
   <link rel="stylesheet" href="assets/system.css">
   <link rel="stylesheet" href="assets/motion/motion.css">
   <link rel="stylesheet" href="assets/moments/word-highlight/moment.css">
-  <link rel="stylesheet" href="store.css">
+  <link rel="stylesheet" href="smoke.css">
+  <link rel="stylesheet" href="store.css?v=11">
   <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
   <script type="module" src="assets/motion/motion.js"></script>
   <script type="module" src="assets/system.js"></script>
-  <script defer src="store.js"></script>
+  <script defer src="store.js?v=3"></script>
 </head>
-<body>
+<body class="smoke-intro">
   <!-- product / Epilogue / marca própria / nav-cards em menu / footer-dark / close-type / dark-band / solid / leão / word-highlight -->
   <svg width="0" height="0" aria-hidden="true" style="position:absolute">
     <defs>
+      <filter id="smoke-drift" height="160%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency=".006 .009" numOctaves="2"/>
+        <feOffset result="flow">
+          <animate attributeName="dy" begin="1.7s" dur="19s" repeatCount="indefinite" from="0" to="-60"/>
+        </feOffset>
+        <feDisplacementMap in="SourceGraphic" in2="flow" xChannelSelector="R" yChannelSelector="G" scale="0">
+          <animate attributeName="scale" begin="1.7s" dur="19s" repeatCount="indefinite"
+            values="0;25;-20;0" keyTimes="0;.27;.77;1" calcMode="spline"
+            keySplines=".33 0 .67 1;.42 0 .58 1;.33 0 .67 1"/>
+        </feDisplacementMap>
+      </filter>
       <!-- A referência fornecida reúne a marca e as seis fotos numa única prancha. -->
       <image id="colecao" href="media/colecao.jpg" width="934" height="1685"/>
       <symbol id="heart" viewBox="0 0 24 24"><path d="M20.6 4.9a5.55 5.55 0 0 0-7.85 0l-.75.8-.75-.8a5.55 5.55 0 0 0-7.85 7.85L12 21l8.6-8.25a5.55 5.55 0 0 0 0-7.85Z"/></symbol>
@@ -37,6 +49,9 @@
       <symbol id="truck" viewBox="0 0 24 24"><path d="M2 17h2m4 0h7V5H2v3m13 1h4l3 4v4h-1m-4 0h-2M1 11h7m-5 3h2"/><circle cx="6" cy="17.5" r="2"/><circle cx="19" cy="17.5" r="2"/></symbol>
     </defs>
   </svg>
+  <video id="smoke" muted autoplay playsinline disablepictureinpicture aria-hidden="true" poster="media/nevoa.jpg">
+    <source src="media/nevoa.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
+  </video>
   <header class="nav">
     <div class="wrap bar">
       <a class="skip-link" href="#top">Pular para o catálogo</a>
@@ -52,10 +67,10 @@
   </header>
   <main id="top" tabindex="-1">
     <section class="hero hero--product banner" data-enter aria-label="Paredinha Store">
-      <img src="media/fumaca.jpg" srcset="media/fumaca-mobile.jpg 810w, media/fumaca.jpg 2172w" sizes="100vw" data-enter-media width="2172" height="724" aria-hidden="true" fetchpriority="high" alt="">
-      <video id="smoke" muted playsinline disablepictureinpicture aria-hidden="true" preload="none">
-        <source src="media/abertura.mp4" type="video/mp4" media="(prefers-reduced-motion: no-preference)">
-      </video>
+      <div class="banner-smoke" data-enter-media aria-hidden="true">
+        <img src="media/fumaca.jpg" srcset="media/fumaca-mobile.jpg 810w, media/fumaca.jpg 2172w" sizes="100vw" fetchpriority="high" alt="">
+        <img src="media/fumaca.jpg" srcset="media/fumaca-mobile.jpg 810w, media/fumaca.jpg 2172w" sizes="100vw" alt="">
+      </div>
       <div class="wrap brand">
         <h1 data-enter-whole>
           <span class="sr-only">Paredinha Store, pods em Feira de Santana</span>

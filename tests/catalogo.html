@@ -14,6 +14,20 @@ frame.onload = async () => {
   }
   const previous = localStorage.getItem('paredinha')
   try {
+    const video = get('#smoke')
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const style = doc.defaultView.getComputedStyle(video)
+    const veil = doc.defaultView.getComputedStyle(doc.body, '::before')
+    const fullscreen = () => video.clientHeight === frame.clientHeight && video.clientWidth === doc.documentElement.clientWidth
+    if (reduced) {
+      assert(video.paused && style.display === 'none' && veil.content === 'none', 'Movimento reduzido')
+    } else {
+      assert(fullscreen() && style.visibility === 'visible' && veil.visibility === 'visible', 'Fumaça cobre a tela')
+      await new Promise(r => setTimeout(r, 1200))
+      assert(fullscreen() && video.currentTime > 0 && Number(style.opacity) < 1 && Number(style.opacity) > 0, 'Fumaça se dissipa sem encolher')
+      await new Promise(r => setTimeout(r, 1400))
+      assert(style.visibility === 'hidden' && veil.visibility === 'hidden', 'Catálogo revelado')
+    }
     const first = () => get('.products .name').innerText.toLowerCase()
     const select = get('select')
     select.value = 1
@@ -42,18 +56,12 @@ frame.onload = async () => {
     get('.less').click()
     assert(!get('.row'), 'Remover item')
     get('#close').click()
-    const video = get('#smoke')
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    await new Promise(r => setTimeout(r, 950))
-    assert(reduced ? video.paused : video.currentTime > 0 && !video.loop, reduced ? 'Movimento reduzido' : 'Abertura')
-    await new Promise(r => setTimeout(r, 3400))
-    assert(reduced || (video.ended && video.hidden), 'Fim da abertura')
     get('.item').click()
   } finally {
     if (previous === null) localStorage.removeItem('paredinha')
     else localStorage.setItem('paredinha', previous)
   }
 }
-if (localStorage.getItem("paredinha") === null) frame.src = "../index.html"
+if (localStorage.getItem("paredinha") === null) frame.src = "../index.html?test=" + Date.now()
 else status.textContent = "Execute em um perfil limpo para preservar sua seleção."
 </script>

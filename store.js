@@ -1,9 +1,3 @@
-const smoke = document.querySelector('#smoke')
-if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-  smoke.play().catch(() => smoke.hidden = true)
-  smoke.onended = () => smoke.hidden = true
-}
-
 const catalog = document.querySelector('.products')
 const products = [...catalog.children].map(card => ({
   card,
