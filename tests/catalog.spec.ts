@@ -14,3 +14,13 @@ test('favoritos e sacola persistem e mostram o preço antes do checkout', async 
   await dialog.getByRole('link', { name: 'Revisar pedido' }).click()
   await expect(page).toHaveURL(/\/checkout/)
 })
+
+test('Produto sem foto não herda imagem nem cor da coleção de demonstração', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: 'Ver Caderno' })).toContainText('Sem foto')
+  await page.getByRole('button', { name: 'Buscar produtos' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Nome ou cor').fill('azul')
+  await expect(dialog.getByRole('button', {name:'Ver Pulse Blue'})).toBeVisible()
+  await expect(dialog.getByRole('button', {name:'Ver Caderno'})).toHaveCount(0)
+})

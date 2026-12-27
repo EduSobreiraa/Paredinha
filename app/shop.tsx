@@ -5,15 +5,18 @@ import type { Product } from '@/lib/catalog'
 import { money, readBag, saveBag } from './bag'
 import './shop.css'
 
-const colors = ['Azul', 'Preto', 'Violeta', 'Prata', 'Fumê', 'Azul-marinho']
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
 type Item = ReturnType<typeof readBag>[number]
 type Panel = 'Menu' | 'Buscar produtos' | 'Favoritos' | 'Sacola' | Item
 
-function photo(id: number) {
-  const y = [511, 890, 1257][Math.floor((id - 1) / 2)]
-  return <svg aria-hidden="true" viewBox={y ? `${id % 2 ? 34 : 482} ${y} 418 296` : '0 0 418 296'}>
-    <use href="#colecao" transform={y ? undefined : 'translate(80 -14) scale(1.6)'}/>
+function photo(slot: number | null) {
+  if (slot === null) return <svg aria-hidden="true" viewBox="0 0 418 296">
+    <rect width="418" height="296" fill="#202028"/>
+    <text x="209" y="155" textAnchor="middle" fill="currentColor" fontSize="24">Sem foto</text>
+  </svg>
+  const y = [511, 890, 1257][Math.floor((slot - 1) / 2)]
+  return <svg aria-hidden="true" viewBox={`${slot % 2 ? 34 : 482} ${y} 418 296`}>
+    <use href="#colecao"/>
   </svg>
 }
 
@@ -52,7 +55,7 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
   const count = items.reduce((n, p) => n + p.qty, 0)
   const favorites = items.filter(p => p.favorite)
   const rows = panel === 'Sacola' ? items.filter(p => p.qty) : panel === 'Favoritos' ? favorites :
-    items.filter(p => normalize([p.name, colors[p.id-1], p.description].join(' ')).includes(normalize(query.trim())))
+    items.filter(p => normalize([p.name, p.description].join(' ')).includes(normalize(query.trim())))
 
   function save(p: Item) {
     return <button className="heart" aria-label={'Favoritar ' + p.name} aria-pressed={p.favorite}
@@ -61,7 +64,7 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
 
   function item(p: Item) {
     return <button className="view" aria-label={'Ver ' + p.name} onClick={() => open(p)}>
-      {photo(p.id)}<span>{p.name}<strong>{money(p.price)}</strong></span>
+      {photo(p.demo_slot)}<span>{p.name}<strong>{money(p.price)}</strong></span>
     </button>
   }
 
@@ -107,7 +110,7 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
         <a href="/conta">Minha conta</a><a href="/pedidos">Meus pedidos</a>
         {admin && <><a href="/admin">Estoque</a><a href="/admin/pedidos">Pedidos e vendas</a></>}
       </div> : typeof panel === 'object' ? <>
-        {photo(panel.id)}<p>{panel.description}</p><p>{money(panel.price)}</p>
+        {photo(panel.demo_slot)}<p>{panel.description}</p><p>{money(panel.price)}</p>
         <button className="primary" onClick={() => { change(panel, {qty: panel.qty + 1}); open('Sacola') }}>Adicionar à sacola</button>
       </> : <>
         {panel === 'Buscar produtos' && <input type="search" aria-label="Nome ou cor" placeholder="Nome ou cor" value={query} onChange={e => setQuery(e.target.value)}/>}
