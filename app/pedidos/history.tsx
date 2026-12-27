@@ -1,5 +1,5 @@
 import { cancel, fulfill } from './actions'
-import { money } from '../bag'
+import { money, total } from '../bag'
 import { pool } from '@/lib/db'
 import { expireOrders } from '@/lib/expiry'
 
@@ -61,7 +61,7 @@ export async function History(scope: Scope) {
       {o.fulfilled_at && <p>Atendido em {date(o.fulfilled_at)}</p>}
       <p>{o.pickup ? 'Retirada' : 'Entrega'} · {o.destination}</p>
       {o.items.map(i => <p key={i.id}>{i.name} · {i.qty} × {money(i.price)}</p>)}
-      <strong>Total {money(o.items.reduce((sum,i) => sum + i.price*i.qty,0))}</strong>
+      <strong>Total {money(total(o.items))}</strong>
       {o.status === 'pending' && <form action={cancel.bind(null,o.id)}><button>Cancelar pedido</button></form>}
       {scope.admin && o.status === 'confirmed' && <form action={fulfill.bind(null,o.id)}>
         <button>Registrar {o.pickup ? 'retirada' : 'entrega'}</button>

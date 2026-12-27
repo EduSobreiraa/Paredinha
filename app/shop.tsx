@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import type { Product } from '@/lib/catalog'
-import { money, readBag, saveBag } from './bag'
+import { money, total, readBag, saveBag } from './bag'
 import './shop.css'
 
 const normalize = (s: string) => s.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
@@ -120,7 +120,7 @@ export default function Shop({ products, admin }: { products: Product[], admin: 
           {p.qty}
           <button aria-label={'Adicionar uma unidade de ' + p.name} onClick={() => change(p, { qty: p.qty + 1 })}>+</button>
         </> : save(p)}</article>)}
-        {panel === 'Sacola' && count > 0 && <><p>Total {money(rows.reduce((n,p) => n + p.price*p.qty, 0))}</p>
+        {panel === 'Sacola' && count > 0 && <><p>Total {money(total(rows))}</p>
           {blocked ? <p>Permita o armazenamento local para continuar.</p> : <a className="primary" href="/checkout">Revisar pedido</a>}</>}
       </>}
     </dialog>

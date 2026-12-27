@@ -2,6 +2,10 @@ import type { Product } from '@/lib/catalog'
 
 export const money = (cents: number) => (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
+export function total(items: { price: number, qty: number }[]) {
+  return items.reduce((sum, item) => sum + item.price * item.qty, 0)
+}
+
 export function readBag(products: Product[]) {
   let saved: unknown
   try { saved = JSON.parse(localStorage.getItem('paredinha') || '[]') } catch {}

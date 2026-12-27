@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import type { Product } from '@/lib/catalog'
-import { money, readBag, saveBag } from '../bag'
+import { money, total, readBag, saveBag } from '../bag'
 import { checkout } from './action'
 
 type Props = { products: Product[], locations: { id: number, name: string }[], address: string, city: string }
@@ -31,7 +31,7 @@ export default function Checkout({ products, locations, address, city }: Props) 
   }}>
     <section>
       {items.map(i => <p key={i.id}>{i.name} · {i.qty} × {money(i.price)} = {money(i.price*i.qty)}</p>)}
-      <strong>Total {money(items.reduce((n, i) => n + i.qty*i.price, 0))}</strong>
+      <strong>Total {money(total(items))}</strong>
     </section>
     <label>Como receber
       <select name="mode" onChange={e => setDelivery(e.target.value === 'delivery')}>
