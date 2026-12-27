@@ -44,22 +44,33 @@ function quantity(data: FormData) {
   return Number(value)
 }
 
+// Consulte depois de bloquear o estoque para incluir reservas que acabaram de ser confirmadas no banco.
+function overflow(product: number, location: number, available: number) {
+  return sql`
+    SELECT 1 FROM reservations r JOIN orders o ON o.id=r.order_id
+    WHERE r.product_id=${product} AND r.location_id=${location} AND o.status='pending'
+    HAVING ${available}::bigint + coalesce(sum(r.quantity), 0) > 2147483647
+  `
+}
+
 export async function adjust(product: number, location: number, previous: number, data: FormData) {
   const user = await requireAdmin()
   const amount = quantity(data)
   const reason = field(data, "reason")
   if (!reason || previous === amount) redirect("/admin?error=saldo")
   await expireOrders()
-  const result = await db.execute(sql`
-    WITH changed AS (
+  await db.transaction(async tx => {
+    const result = await tx.execute(sql`
       UPDATE stock SET quantity=${amount}
       WHERE product_id=${product} AND location_id=${location} AND quantity=${previous}
-      RETURNING product_id,location_id,quantity
-    )
-    INSERT INTO adjustments(product_id,location_id,administrator,previous,quantity,reason)
-    SELECT product_id,location_id,${user.id},${previous},quantity,${reason} FROM changed
-  `)
-  if (!result.rowCount) redirect("/admin?error=saldo")
+    `)
+    if (!result.rowCount || (await tx.execute(overflow(product, location, amount))).rowCount)
+      redirect("/admin?error=saldo")
+    await tx.execute(sql`
+      INSERT INTO adjustments(product_id,location_id,administrator,previous,quantity,reason)
+      VALUES (${product},${location},${user.id},${previous},${amount},${reason})
+    `)
+  })
   redirect("/admin")
 }
 
@@ -75,7 +86,10 @@ export async function transfer(product: number, origin: number, data: FormData) 
       SELECT location_id,quantity FROM stock WHERE product_id=${product}
       AND location_id IN (${origin},${destination}) ORDER BY location_id FOR UPDATE
     `)
-    if (rows.length !== 2 || rows.some(r => r.location_id === origin ? r.quantity < amount : r.quantity + amount > 2147483647))
+    const source = rows.find(r => r.location_id === origin)
+    const target = rows.find(r => r.location_id === destination)
+    if (!source || !target || source.quantity < amount ||
+        (await tx.execute(overflow(product, destination, target.quantity + amount))).rowCount)
       return false
     await tx.execute(sql`
       UPDATE stock SET quantity=quantity + CASE WHEN location_id=${origin} THEN -${amount}::integer ELSE ${amount}::integer END

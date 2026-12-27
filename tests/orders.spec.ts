@@ -39,8 +39,8 @@ test('retirada exige saldo local, entrega combina locais e guarda o endereço', 
 async function balance(page:Page, centro:number, santa:number) {
   await page.goto('/admin')
   const item = page.getByRole('article',{name:'Axis Black'})
-  await expect(item.getByText('Centro · ' + centro)).toBeVisible()
-  await expect(item.getByText('Santa Mônica · ' + santa)).toBeVisible()
+  await expect(item.getByText('Centro · ' + centro, {exact:true})).toBeVisible()
+  await expect(item.getByText('Santa Mônica · ' + santa, {exact:true})).toBeVisible()
 }
 
 async function pickup(page:Page) {
@@ -66,7 +66,27 @@ test('expiração devolve a reserva ao local de retirada', async ({page}) => {
   await loginAdmin(page)
   const id = await pickup(page)
   await balance(page, 3, 0)
+  const item = page.getByRole('article', {name:'Axis Black'})
+  async function adjustSanta(quantity: string) {
+    await page.goto('/admin')
+    await item.getByText(/^Santa Mônica · \d+$/).click()
+    await item.getByLabel('Novo saldo').last().fill(quantity)
+    await item.getByLabel('Motivo').last().fill('Inventário')
+    await item.getByRole('button', {name:'Ajustar'}).click()
+  }
+  await adjustSanta('2147483646')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('saldo')
+  await adjustSanta('2147483645')
+  await expect(item.getByText('Santa Mônica · 2147483645')).toBeVisible()
+  await page.goto('/admin')
+  await item.getByText('Centro · 3').click()
+  await item.getByLabel('Transferir unidades').first().fill('1')
+  await item.getByRole('button', {name:'Transferir'}).click()
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('saldo')
   await simulate(id,'expiration')
+  await balance(page, 3, 2147483647)
+  await adjustSanta('2')
+  await expect(item.getByText('Santa Mônica · 2', {exact:true})).toBeVisible()
   await balance(page, 3, 2)
   await page.goto('/pedidos')
   await expect(page.getByText(/Expirado/)).toBeVisible()
