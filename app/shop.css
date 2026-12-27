@@ -1,0 +1,54 @@
+.shopfront {
+  color-scheme: dark;
+  font: 1rem/1.5 Epilogue, system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  & * { box-sizing:border-box; min-width:0 }
+  & main, & nav { width:min(92%,1340px); margin:auto }
+  & button, & a, & select, & input { font:inherit; color:inherit; background:none; border:0; padding:0; text-decoration:none; cursor:pointer }
+  & button { min-height:44px; min-width:40px; display:inline-flex; align-items:center; justify-content:center }
+  & button:hover, & a:hover { color:#84bfff }
+  & svg { display:block }
+  & nav, & header, & article { display:flex; align-items:center; gap:12px }
+  & nav { min-height:76px }
+  & nav span { margin:auto; font-size:14px }
+  & nav button svg, & .heart svg { width:24px; stroke:currentColor; fill:none; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round }
+  & .heart[aria-pressed=true] svg { fill:currentColor }
+  & h1 { position:relative; height:clamp(160px,22vw,420px); margin:0; display:grid; place-items:center; background:center 24%/cover url(/media/fumaca.jpg) }
+  & h1 svg { position:relative; width:min(60vw,640px); mix-blend-mode:screen }
+  & video { position:absolute; width:100%; height:100%; object-fit:fill; mix-blend-mode:screen }
+  & h2 { font-weight:550; font-size:clamp(23px,2.5vw,38px); letter-spacing:-.04em }
+  & header span { color:#aaaab3 }
+  & select, & header h2 + button { margin-left:auto }
+  & header button { font-size:24px }
+  & header button[aria-pressed=false] { color:#aaaab3 }
+  & .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:28px }
+  & .tiles article { position:relative; display:block }
+  & .tiles .heart { position:absolute; right:0; bottom:0 }
+  & .tiles .view { display:block; width:100% }
+  & .tiles .view svg, & dialog > svg { width:100%; border-radius:14px }
+  & .tiles .view span { display:block; padding:12px 40px 0 0; text-transform:uppercase; letter-spacing:.04em }
+  & .view { flex:1; gap:14px; justify-content:start; text-align:left }
+  & .view svg { width:25%; flex:none; border-radius:8px }
+  & strong { display:block; font-weight:500; color:#aaaab3 }
+  & footer { margin:52px auto; padding:32px 0; border-top:1px solid #36363b }
+  & dialog { color:inherit; background:#111114; width:min(95vw,440px); border:1px solid #36363b; border-radius:18px; padding:20px }
+  & dialog::backdrop { background:#000b }
+  & dialog h2 { font-size:24px }
+  & dialog article, & .links a { border-bottom:1px solid #36363b; padding:14px 0; display:flex; gap:4px }
+  & .primary, & input { display:block; width:100%; padding:14px; text-align:center; border-radius:10px; border:1px solid #36363b }
+  & .primary, & .primary:hover { background:#62adff; color:black; font-weight:600 }
+  @media(max-width:950px) {
+    & .tiles { grid-template-columns:repeat(2,1fr); gap:16px }
+    & nav span { display:none }
+    & nav a[href="/conta"] { margin-left:auto }
+  }
+  @media(max-width:620px) {
+    & nav, & header { gap:3px }
+    & header span, & main header button { display:none }
+    & h1 { background-image:url(/media/fumaca-mobile.jpg) }
+    & h1 svg { width:70vw }
+    & .tiles { font-size:13px }
+    & .tiles .view span { padding-right:32px }
+    & .tiles .heart { min-width:32px }
+  }
+}
